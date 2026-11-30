@@ -464,6 +464,57 @@ class SettingsCest
 	}
 
 	/**
+	 * Test that no Kit API requests are made when the settings screen is requested by a logged out
+	 * user through admin-ajax.php, or by a user who can't manage settings, and that they are made
+	 * when an Administrator views the settings screen.
+	 *
+	 * @since   1.5.1
+	 *
+	 * @param   EndToEndTester $I  Tester.
+	 */
+	public function testSettingsScreenAPIRequestsOnlyMadeForAdministrators(EndToEndTester $I)
+	{
+		// Setup Plugin.
+		$I->setupConvertKitPlugin($I);
+
+		// Create a Subscriber.
+		$subscriber = 'subscriber-' . date('YmdHis');
+		$I->haveUserInDatabase($subscriber, 'subscriber');
+
+		// Logout.
+		$I->memberMouseLogOut($I);
+
+		// Request the settings screen through admin-ajax.php when logged out.
+		$I->haveOptionInDatabase('kit_api_log', []);
+		$I->amOnPage('/wp-admin/admin-ajax.php?page=convertkit-mm');
+
+		// Confirm no Kit API requests were made.
+		$I->assertCount(0, $I->grabKitAPIRequests($I));
+
+		// Request the settings screen as a Subscriber.
+		$I->loginAs($subscriber, $subscriber);
+		$I->haveOptionInDatabase('kit_api_log', []);
+		$I->amOnPage('/wp-admin/index.php?page=convertkit-mm');
+		$I->amOnPage('/wp-admin/admin-ajax.php?page=convertkit-mm');
+
+		// Confirm no Kit API requests were made.
+		$I->assertCount(0, $I->grabKitAPIRequests($I));
+
+		// Logout.
+		$I->memberMouseLogOut($I);
+
+		// Load the settings screen as an Administrator.
+		$I->loginAsAdmin();
+		$I->haveOptionInDatabase('kit_api_log', []);
+		$I->amOnAdminPage('options-general.php?page=convertkit-mm');
+
+		// Confirm Kit API requests were made to fetch the account, tags and custom fields.
+		$I->assertNotEmpty($I->grabKitAPIRequests($I, 'GET', 'account'));
+		$I->assertNotEmpty($I->grabKitAPIRequests($I, 'GET', 'tags'));
+		$I->assertNotEmpty($I->grabKitAPIRequests($I, 'GET', 'custom_fields'));
+	}
+
+	/**
 	 * Deactivate and reset Plugin(s) after each test, if the test passes.
 	 * We don't use _after, as this would provide a screenshot of the Plugin
 	 * deactivation and not the true test error.

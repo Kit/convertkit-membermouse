@@ -192,10 +192,7 @@ class ConvertKit_MM_Admin {
 	private function check_credentials() {
 
 		// Bail if we're not on the settings screen.
-		if ( ! array_key_exists( 'page', $_REQUEST ) ) {  // phpcs:ignore WordPress.Security.NonceVerification
-			return;
-		}
-		if ( sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) !== 'convertkit-mm' ) {  // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! $this->on_settings_screen() ) {
 			return;
 		}
 
@@ -363,6 +360,11 @@ class ConvertKit_MM_Admin {
 	 * @return  bool
 	 */
 	public function on_settings_screen() {
+
+		// Bail if this is an AJAX request, or the user can't manage settings.
+		if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
 
 		// phpcs:disable WordPress.Security.NonceVerification
 
