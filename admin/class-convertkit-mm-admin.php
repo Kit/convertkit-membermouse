@@ -192,10 +192,7 @@ class ConvertKit_MM_Admin {
 	private function check_credentials() {
 
 		// Bail if we're not on the settings screen.
-		if ( ! array_key_exists( 'page', $_REQUEST ) ) {  // phpcs:ignore WordPress.Security.NonceVerification
-			return;
-		}
-		if ( sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) !== 'convertkit-mm' ) {  // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! $this->on_settings_screen() ) {
 			return;
 		}
 
@@ -363,6 +360,11 @@ class ConvertKit_MM_Admin {
 	 * @return  bool
 	 */
 	public function on_settings_screen() {
+
+		// Bail if this is an AJAX request, or the user can't manage settings.
+		if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
 
 		// phpcs:disable WordPress.Security.NonceVerification
 
@@ -846,11 +848,11 @@ class ConvertKit_MM_Admin {
 		// Output field.
 		$html = sprintf(
 			'<input type="text" class="%s" id="%s" name="%s[%s]" value="%s" />',
-			( is_array( $args['css_classes'] ) ? implode( ' ', $args['css_classes'] ) : 'regular-text' ),
-			$args['name'],
-			$this->settings::SETTINGS_NAME,
-			$args['name'],
-			$this->settings->get_by_key( $args['name'] )
+			esc_attr( is_array( $args['css_classes'] ) ? implode( ' ', $args['css_classes'] ) : 'regular-text' ),
+			esc_attr( $args['name'] ),
+			esc_attr( $this->settings::SETTINGS_NAME ),
+			esc_attr( $args['name'] ),
+			esc_attr( $this->settings->get_by_key( $args['name'] ) )
 		);
 
 		// Output field with description appended to it.
@@ -872,24 +874,24 @@ class ConvertKit_MM_Admin {
 		if ( $args['label'] ) {
 			$html .= sprintf(
 				'<label for="%s">',
-				$args['name']
+				esc_attr( $args['name'] )
 			);
 		}
 
 		$html .= sprintf(
 			'<input type="checkbox" id="%s" name="%s[%s]" class="%s" value="%s" %s />',
-			$args['name'],
-			$this->settings::SETTINGS_NAME,
-			$args['name'],
-			( array_key_exists( 'css_classes', $args ) && is_array( $args['css_classes'] ) ? implode( ' ', $args['css_classes'] ) : '' ),
-			$args['value'],
+			esc_attr( $args['name'] ),
+			esc_attr( $this->settings::SETTINGS_NAME ),
+			esc_attr( $args['name'] ),
+			esc_attr( array_key_exists( 'css_classes', $args ) && is_array( $args['css_classes'] ) ? implode( ' ', $args['css_classes'] ) : '' ),
+			esc_attr( $args['value'] ),
 			( $args['checked'] ? ' checked' : '' )
 		);
 
 		if ( $args['label'] ) {
 			$html .= sprintf(
 				'%s</label>',
-				$args['label']
+				esc_html( $args['label'] )
 			);
 		}
 
@@ -980,37 +982,37 @@ class ConvertKit_MM_Admin {
 		if ( $label ) {
 			$html .= sprintf(
 				'<div><label for="%s">%s</label>',
-				$name,
-				$label
+				esc_attr( $name ),
+				esc_html( $label )
 			);
 		}
 
 		// Build opening <select> tag.
 		$html .= sprintf(
 			'<select id="%s" name="%s[%s]" size="1">',
-			$name,
-			$this->settings::SETTINGS_NAME,
-			$name
+			esc_attr( $name ),
+			esc_attr( $this->settings::SETTINGS_NAME ),
+			esc_attr( $name )
 		);
 
 		// Add 'None' option.
 		$html .= sprintf(
 			'<option value=""%s>%s</option>',
 			selected( $value, '', false ),
-			esc_attr__( '(None)', 'convertkit-mm' )
+			esc_html__( '(None)', 'convertkit-mm' )
 		);
 
 		// Tags: Assign.
 		$html .= sprintf(
 			'<optgroup label="%s">',
-			__( 'Assign Tag', 'convertkit-mm' )
+			esc_attr__( 'Assign Tag', 'convertkit-mm' )
 		);
 		foreach ( $options as $option ) {
 			$html .= sprintf(
 				'<option value="%s"%s>%s</option>',
-				$option['id'],
+				esc_attr( $option['id'] ),
 				selected( $value, $option['id'], false ),
-				$option['name']
+				esc_html( $option['name'] )
 			);
 		}
 		$html .= '</optgroup>';
@@ -1019,15 +1021,15 @@ class ConvertKit_MM_Admin {
 		if ( $show_remove_options ) {
 			$html .= sprintf(
 				'<optgroup label="%s">',
-				__( 'Remove Tag', 'convertkit-mm' )
+				esc_attr__( 'Remove Tag', 'convertkit-mm' )
 			);
 			foreach ( $options as $option ) {
 				$html .= sprintf(
 					'<option value="%s-remove"%s>%s (%s)</option>',
-					$option['id'],
+					esc_attr( $option['id'] ),
 					selected( $value, $option['id'] . '-remove', false ),
-					$option['name'],
-					__( 'Remove', 'convertkit-mm' )
+					esc_html( $option['name'] ),
+					esc_html__( 'Remove', 'convertkit-mm' )
 				);
 			}
 			$html .= '</optgroup>';
