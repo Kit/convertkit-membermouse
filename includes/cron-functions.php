@@ -26,8 +26,8 @@ function convertkit_mm_refresh_token() {
 
 	// Initialize the API.
 	$api = new ConvertKit_MM_API(
-		CONVERTKIT_OAUTH_CLIENT_ID,
-		CONVERTKIT_OAUTH_CLIENT_REDIRECT_URI,
+		CONVERTKIT_MM_OAUTH_CLIENT_ID,
+		CONVERTKIT_MM_OAUTH_CLIENT_REDIRECT_URI,
 		$settings->get_access_token(),
 		$settings->get_refresh_token(),
 		$settings->debug_enabled(),
