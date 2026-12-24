@@ -51,13 +51,17 @@ class ConvertKit_MM_Resource extends ConvertKit_Resource_V4 {
 	 */
 	public function refresh() {
 
+		// Store the access token used, so credentials are only deleted if it's still the stored token.
+		$settings     = new ConvertKit_MM_Settings();
+		$access_token = $settings->get_access_token();
+
 		// Call parent refresh method.
 		$result = parent::refresh();
 
 		// If an error occured, maybe delete credentials from the Plugin's settings
 		// if the error is a 401 unauthorized.
 		if ( is_wp_error( $result ) ) {
-			convertkit_mm_maybe_delete_credentials( $result, CONVERTKIT_MM_OAUTH_CLIENT_ID );
+			convertkit_mm_maybe_delete_credentials( $result, CONVERTKIT_MM_OAUTH_CLIENT_ID, $access_token );
 		}
 
 		return $result;
